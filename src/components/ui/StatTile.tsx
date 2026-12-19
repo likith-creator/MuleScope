@@ -19,7 +19,7 @@ export interface StatTileProps {
 const COUNT_UP_MS = 1200;
 
 const DELTA_STYLES: Record<StatDelta, string> = {
-  up: 'text-cyan',
+  up: 'text-accent',
   down: 'text-risk-high',
   neutral: 'text-ink-muted',
 };
@@ -79,10 +79,10 @@ export function StatTile({
   const DeltaIcon = delta ? DELTA_ICONS[delta.direction] : null;
 
   return (
-    <GlassCard hover className="relative overflow-hidden">
+    <GlassCard hover className="relative overflow-hidden bg-surface">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">{label}</p>
+          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">{label}</p>
           <p className="mt-2 font-mono text-3xl font-medium tabular-nums text-ink">
             {prefix}
             {formatted}
@@ -90,7 +90,7 @@ export function StatTile({
           </p>
         </div>
         {icon && (
-          <div className="shrink-0 text-cyan" aria-hidden="true">
+          <div className="shrink-0 text-ink-muted" aria-hidden="true">
             {icon}
           </div>
         )}

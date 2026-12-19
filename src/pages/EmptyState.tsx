@@ -11,11 +11,11 @@ export function EmptyState({ icon: Icon, headline, description }: EmptyStateProp
     <section className="flex flex-col items-center justify-center gap-8 px-6 py-20 text-center">
       <div className="relative">
         <div
-          className="absolute inset-0 rounded-full bg-cyan/20 blur-2xl"
+          className="absolute inset-0 rounded-full bg-accent/15 blur-2xl"
           aria-hidden="true"
         />
-        <div className="glass relative flex h-24 w-24 items-center justify-center rounded-full shadow-glow-cyan">
-          <Icon className="h-10 w-10 text-cyan" strokeWidth={1.5} aria-hidden="true" />
+        <div className="glass relative flex h-24 w-24 items-center justify-center rounded-full">
+          <Icon className="h-10 w-10 text-accent" strokeWidth={1.5} aria-hidden="true" />
         </div>
       </div>
       <div className="max-w-md space-y-3">

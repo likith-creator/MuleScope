@@ -69,39 +69,34 @@ interface NavEntryProps {
   onNavigate?: () => void;
 }
 
-function NavEntry({ item, collapsed, indicatorId, onNavigate }: NavEntryProps) {
+function NavEntry({ item, collapsed, onNavigate }: NavEntryProps) {
   const Icon = resolveIcon(item.icon);
 
   return (
     <NavLink
       to={item.to}
-      end={item.to === '/'}
+      end={item.to === '/app'}
       title={collapsed ? item.label : undefined}
       aria-label={collapsed ? item.label : undefined}
       onClick={onNavigate}
       className={({ isActive }) =>
         cn(
-          'relative isolate flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-200',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-base',
+          'relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-200',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base',
           collapsed && 'justify-center',
-          isActive ? 'text-ink' : 'text-ink-muted hover:bg-white/5 hover:text-ink',
+          isActive ? 'bg-white/5 text-ink' : 'text-ink-muted hover:bg-white/5 hover:text-ink',
         )
       }
     >
       {({ isActive }) => (
         <>
           {isActive && (
-            <motion.span
-              layoutId={indicatorId}
+            <span
               aria-hidden="true"
-              className="absolute inset-0 -z-10 rounded-xl bg-cyan/10 ring-1 ring-cyan/40 shadow-glow-cyan"
-              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+              className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent"
             />
           )}
-          <Icon
-            className={cn('h-5 w-5 shrink-0', isActive && 'text-cyan')}
-            aria-hidden="true"
-          />
+          <Icon size={16} className={cn('shrink-0', isActive && 'text-accent')} aria-hidden="true" />
           {!collapsed && <span className="truncate">{item.label}</span>}
         </>
       )}
@@ -175,7 +170,7 @@ export function Sidebar() {
             collapsed && 'justify-center px-0',
           )}
         >
-          <LogoMark className="text-cyan" />
+          <LogoMark className="text-accent" />
           {!collapsed && <Wordmark />}
         </div>
 
@@ -190,7 +185,7 @@ export function Sidebar() {
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!collapsed}
             aria-controls="primary-nav"
-            className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-white/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
+            className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-white/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {collapsed ? (
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -234,7 +229,7 @@ export function Sidebar() {
           >
             <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
               <div className="flex items-center gap-3">
-                <LogoMark className="text-cyan" />
+                <LogoMark className="text-accent" />
                 <Wordmark />
               </div>
               <button
@@ -242,7 +237,7 @@ export function Sidebar() {
                 type="button"
                 onClick={closeMobile}
                 aria-label="Close navigation"
-                className="rounded-lg p-2 text-ink-muted transition-colors hover:bg-white/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
+                className="rounded-lg p-2 text-ink-muted transition-colors hover:bg-white/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

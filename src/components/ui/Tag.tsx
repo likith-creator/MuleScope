@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
-export type TagTone = 'neutral' | 'cyan' | 'violet' | 'amber' | 'high';
+export type TagTone = 'neutral' | 'accent' | 'medium' | 'high';
 
 export interface TagProps {
   tone?: TagTone;
@@ -10,10 +10,9 @@ export interface TagProps {
 }
 
 const TONE_STYLES: Record<TagTone, string> = {
-  neutral: 'border-white/10 bg-white/5 text-ink-muted',
-  cyan: 'border-cyan/30 bg-cyan/10 text-cyan',
-  violet: 'border-violet/30 bg-violet/10 text-violet',
-  amber: 'border-amber/30 bg-amber/10 text-amber',
+  neutral: 'border-line bg-transparent text-ink-muted',
+  accent: 'border-accent/30 bg-accent/10 text-accent',
+  medium: 'border-risk-medium/30 bg-risk-medium/10 text-risk-medium',
   high: 'border-risk-high/30 bg-risk-high/10 text-risk-high',
 };
 

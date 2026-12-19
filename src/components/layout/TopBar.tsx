@@ -17,7 +17,7 @@ export function TopBar() {
         aria-label="Open navigation"
         aria-controls="mobile-drawer"
         aria-expanded={mobileNavOpen}
-        className="rounded-lg p-2 text-ink-muted transition-colors hover:bg-white/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan md:hidden"
+        className="rounded-lg p-2 text-ink-muted transition-colors hover:bg-white/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:hidden"
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
@@ -39,16 +39,12 @@ export function TopBar() {
             id="global-search"
             type="search"
             placeholder="Search accounts, clusters, cases"
-            className="w-full rounded-pill border border-border bg-surface/70 py-2 pl-9 pr-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-cyan/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan/60"
+            className="w-full rounded-pill border border-border bg-surface/70 py-2 pl-9 pr-4 text-sm text-ink placeholder:text-ink-muted/70 transition-colors focus:border-white/25 focus:outline-none"
           />
         </div>
       </div>
 
-      <span className="inline-flex shrink-0 animate-pulse-amber items-center gap-2 rounded-pill border border-amber/50 bg-amber/10 px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-amber md:text-xs">
-        <span className="relative flex h-2 w-2" aria-hidden="true">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-amber" />
-        </span>
+      <span className="inline-flex shrink-0 animate-breathe items-center gap-2 rounded-pill border border-amber/40 bg-transparent px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-amber md:text-xs">
         SIMULATION · SYNTHETIC DATA ONLY
       </span>
     </header>

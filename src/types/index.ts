@@ -10,4 +10,9 @@ export interface NavItem {
   description: string;
 }
 
-export type NavPath = '/' | '/network' | '/investigations' | '/evaluation' | '/methodology';
+export type NavPath =
+  | '/app'
+  | '/app/network'
+  | '/app/investigations'
+  | '/app/evaluation'
+  | '/app/methodology';

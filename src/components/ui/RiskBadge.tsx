@@ -15,16 +15,16 @@ const DEFAULT_LABELS: Record<RiskLevel, string> = {
 
 const LEVEL_STYLES: Record<RiskLevel, { wrap: string; dot: string }> = {
   low: {
-    wrap: 'border-cyan/30 bg-cyan/10 text-cyan',
-    dot: 'bg-cyan shadow-glow-cyan',
+    wrap: 'border-accent/25 bg-accent/[0.12] text-accent',
+    dot: 'bg-accent',
   },
   medium: {
-    wrap: 'border-amber/30 bg-amber/10 text-amber',
-    dot: 'bg-amber shadow-glow-amber',
+    wrap: 'border-risk-medium/25 bg-risk-medium/[0.12] text-risk-medium',
+    dot: 'bg-risk-medium',
   },
   high: {
-    wrap: 'border-risk-high/30 bg-risk-high/10 text-risk-high',
-    dot: 'bg-risk-high shadow-glow-high',
+    wrap: 'border-risk-high/25 bg-risk-high/[0.12] text-risk-high',
+    dot: 'bg-risk-high',
   },
 };
 

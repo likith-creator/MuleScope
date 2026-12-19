@@ -2,7 +2,7 @@ import type { HTMLAttributes } from 'react';
 import { cn } from '../../lib/cn';
 
 export interface GlassCardProps extends HTMLAttributes<HTMLDivElement> {
-  /** Lifts the card and adds a cyan glow border on hover. */
+  /** Brightens the hairline border on hover. No lift, no glow. */
   hover?: boolean;
   padded?: boolean;
 }
@@ -16,7 +16,12 @@ export function GlassCard({
 }: GlassCardProps) {
   return (
     <div
-      className={cn('glass rounded-card', hover && 'glass-hover', padded && 'p-6', className)}
+      className={cn(
+        'rounded-card border border-line bg-surface',
+        hover && 'transition-colors duration-200 hover:border-white/15',
+        padded && 'p-6',
+        className,
+      )}
       {...rest}
     >
       {children}

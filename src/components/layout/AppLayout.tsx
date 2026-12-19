@@ -2,6 +2,7 @@ import { AnimatePresence } from 'framer-motion';
 import { Outlet, useLocation } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 import { useUiStore } from '../../store/uiStore';
+import { NetworkBackground } from '../background';
 import { PageTransition } from './PageTransition';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
@@ -11,12 +12,11 @@ export default function AppLayout() {
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
 
   return (
-    <div className="relative min-h-screen">
-      <div className="aurora-layer" aria-hidden="true" />
-
+    <div className="relative min-h-screen bg-base">
+      <NetworkBackground variant="subtle" />
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-cyan focus:px-4 focus:py-2 focus:font-semibold focus:text-base focus:outline-none focus:ring-2 focus:ring-cyan focus:ring-offset-2 focus:ring-offset-base"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-accent-fg focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-base"
       >
         Skip to content
       </a>
@@ -39,6 +39,9 @@ export default function AppLayout() {
           </AnimatePresence>
         </main>
       </div>
+
+      <div className="grain" aria-hidden="true" />
+      <div className="vignette" aria-hidden="true" />
     </div>
   );
 }

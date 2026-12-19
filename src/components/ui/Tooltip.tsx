@@ -43,7 +43,7 @@ export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             className={cn(
-              'pointer-events-none absolute left-1/2 z-50 w-max max-w-xs -translate-x-1/2 rounded-lg border border-white/10 bg-surface px-3 py-2 text-xs text-ink shadow-inner-glow backdrop-blur-xl',
+              'pointer-events-none absolute left-1/2 z-50 w-max max-w-xs -translate-x-1/2 rounded-lg border border-line bg-surface-raised px-3 py-2 text-xs text-ink',
               side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
             )}
           >
