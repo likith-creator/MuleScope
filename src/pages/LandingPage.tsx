@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { NetworkBackground } from '../components/background';
+import { LandingPreview } from '../components/landing/LandingPreview';
 
 /* ------------------------------------------------------------------ */
 /* Shared helpers                                                      */
@@ -43,7 +44,12 @@ function Eyebrow({ children }: { children: ReactNode }) {
 /* 0. Nav                                                              */
 /* ------------------------------------------------------------------ */
 
-function LandingNav() {
+export interface LandingNavProps {
+  /** Highlights the matching link when the nav is shown on a page other than the landing page. */
+  current?: 'methodology';
+}
+
+export function LandingNav({ current }: LandingNavProps = {}) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -53,26 +59,33 @@ function LandingNav() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const linkClass = (active: boolean) =>
+    `hidden text-sm transition-colors hover:text-ink sm:inline ${active ? 'text-ink' : 'text-ink-muted'}`;
+
   return (
     <header
-      className={`sticky top-0 z-50 border-b transition-colors duration-300 ${
-        scrolled ? 'border-line bg-base' : 'border-transparent bg-transparent'
+      className={`sticky top-0 z-50 border-b px-6 transition-colors duration-300 md:px-12 lg:px-20 ${
+        scrolled || current ? 'border-line bg-base' : 'border-transparent bg-transparent'
       }`}
     >
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 md:px-12">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between py-5">
         <Link to="/" className="flex items-center gap-2.5">
           <span className="h-4 w-4 rounded-[3px] bg-accent" aria-hidden="true" />
           <span className="font-display text-xl text-ink">MuleScope</span>
         </Link>
 
         <div className="flex items-center gap-6 md:gap-8">
-          <a href="#features" className="hidden text-sm text-ink-muted transition-colors hover:text-ink sm:inline">
+          <Link to="/#features" className={linkClass(false)}>
             Features
-          </a>
-          <a href="#how" className="hidden text-sm text-ink-muted transition-colors hover:text-ink sm:inline">
+          </Link>
+          <Link to="/#how" className={linkClass(false)}>
             How it works
-          </a>
-          <Link to="/app/methodology" className="hidden text-sm text-ink-muted transition-colors hover:text-ink sm:inline">
+          </Link>
+          <Link
+            to="/methodology"
+            aria-current={current === 'methodology' ? 'page' : undefined}
+            className={linkClass(current === 'methodology')}
+          >
             Methodology
           </Link>
           <Link
@@ -149,50 +162,6 @@ function Hero() {
 /* 2. Product preview                                                  */
 /* ------------------------------------------------------------------ */
 
-interface Pt {
-  x: number;
-  y: number;
-}
-
-/** Indices 0-12 are ordinary accounts, 13-17 are the flagged ring. */
-const POINTS: Pt[] = [
-  { x: 40, y: 60 },
-  { x: 95, y: 40 },
-  { x: 130, y: 95 },
-  { x: 60, y: 135 },
-  { x: 32, y: 190 },
-  { x: 104, y: 172 },
-  { x: 160, y: 150 },
-  { x: 185, y: 62 },
-  { x: 214, y: 118 },
-  { x: 245, y: 44 },
-  { x: 262, y: 178 },
-  { x: 118, y: 236 },
-  { x: 56, y: 250 },
-  { x: 320, y: 170 },
-  { x: 358, y: 182 },
-  { x: 343, y: 227 },
-  { x: 297, y: 227 },
-  { x: 282, y: 182 },
-];
-const RING_FROM = 13;
-const HUB_IDX = new Set<number>([6, 8, 9]);
-const LINKS: ReadonlyArray<readonly [number, number]> = [
-  [0, 1], [1, 2], [2, 6], [6, 8], [8, 7], [7, 9], [6, 3], [3, 0],
-  [3, 5], [5, 6], [4, 5], [5, 11], [11, 12], [4, 12], [8, 10], [10, 9],
-  [10, 17],
-];
-const RING_LINKS: ReadonlyArray<readonly [number, number]> = [
-  [13, 14], [14, 15], [15, 16], [16, 17], [17, 13],
-];
-
-const STATS: ReadonlyArray<{ label: string; value: string; tone?: 'risk' }> = [
-  { label: 'Accounts', value: '2,400' },
-  { label: 'Flagged rings', value: '12', tone: 'risk' },
-  { label: 'Precision', value: '94%' },
-  { label: 'False positives', value: '3' },
-];
-
 function ProductPreview() {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -202,112 +171,25 @@ function ProductPreview() {
   const transform = useMotionTemplate`perspective(1600px) rotateX(${tilt}deg)`;
 
   return (
-    <div id="features" ref={ref} className="relative z-10 bg-base px-6 py-24 md:px-12 lg:px-20">
+    <div id="features" ref={ref} className="relative z-10 px-6 py-24 md:px-12 lg:px-20">
       <motion.div
         style={{ transform }}
-        className="mx-auto max-w-6xl rounded-card border border-line bg-surface"
+        className="relative mx-auto max-w-6xl overflow-hidden rounded-card border border-line bg-surface shadow-[0_40px_120px_-30px_rgba(182,242,59,0.18)]"
       >
         <div className="flex items-center gap-2 border-b border-line px-4 py-3">
           <span className="h-2 w-2 rounded-full bg-ink-muted/20" aria-hidden="true" />
           <span className="h-2 w-2 rounded-full bg-ink-muted/20" aria-hidden="true" />
           <span className="h-2 w-2 rounded-full bg-ink-muted/20" aria-hidden="true" />
           <span className="ml-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-            demo · synthetic
+            live preview · synthetic data
           </span>
         </div>
 
-        <div className="grid gap-4 p-4 md:grid-cols-[1.6fr_1fr] md:p-6">
-          <div className="rounded-card border border-line bg-base p-3">
-            <svg viewBox="0 0 400 300" className="h-auto w-full" role="img" aria-label="Demo account network graph">
-              {LINKS.map(([a, b]) => {
-                const p = POINTS[a];
-                const q = POINTS[b];
-                if (!p || !q) return null;
-                return (
-                  <line
-                    key={`l-${a}-${b}`}
-                    x1={p.x}
-                    y1={p.y}
-                    x2={q.x}
-                    y2={q.y}
-                    className="stroke-ink-muted"
-                    strokeOpacity={0.2}
-                    strokeWidth={1}
-                  />
-                );
-              })}
-              {RING_LINKS.map(([a, b], i) => {
-                const p = POINTS[a];
-                const q = POINTS[b];
-                if (!p || !q) return null;
-                return (
-                  <motion.line
-                    key={`r-${a}-${b}`}
-                    x1={p.x}
-                    y1={p.y}
-                    x2={q.x}
-                    y2={q.y}
-                    className="stroke-risk-high"
-                    strokeWidth={1.2}
-                    strokeOpacity={0.6}
-                    animate={reduce ? undefined : { strokeOpacity: [0.3, 0.9, 0.3] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}
-                  />
-                );
-              })}
-              {POINTS.map((p, i) => {
-                if (i >= RING_FROM) {
-                  return (
-                    <motion.circle
-                      key={`n-${i}`}
-                      cx={p.x}
-                      cy={p.y}
-                      r={3.2}
-                      className="fill-risk-high"
-                      animate={reduce ? undefined : { fillOpacity: [0.5, 1, 0.5] }}
-                      transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: (i - RING_FROM) * 0.3 }}
-                    />
-                  );
-                }
-                const isHub = HUB_IDX.has(i);
-                return (
-                  <circle
-                    key={`n-${i}`}
-                    cx={p.x}
-                    cy={p.y}
-                    r={isHub ? 4.5 : 2.5}
-                    className={isHub ? 'fill-accent' : 'fill-ink-muted'}
-                    fillOpacity={isHub ? 1 : 0.6}
-                  />
-                );
-              })}
-            </svg>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            {STATS.map((s, i) => (
-              <div
-                key={s.label}
-                className={`flex flex-col justify-between rounded-card border border-line bg-surface-raised p-4 ${
-                  i === 0 ? 'row-span-2 p-6' : ''
-                }`}
-              >
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">{s.label}</p>
-                <p
-                  className={`mt-6 font-mono ${i === 0 ? 'text-5xl' : 'text-3xl'} ${
-                    s.tone === 'risk' ? 'text-risk-high' : 'text-ink'
-                  }`}
-                >
-                  {s.value}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
+        <LandingPreview />
       </motion.div>
 
       <p className="mx-auto mt-4 max-w-6xl font-mono text-[11px] text-ink-muted">
-        Demo values · static placeholder
+        Live from the same synthetic run as the dashboard. Nothing on this card is hardcoded.
       </p>
     </div>
   );
@@ -325,7 +207,7 @@ const PROBLEM_STATS: ReadonlyArray<{ figure: string; text: string; offset: strin
 
 function Problem() {
   return (
-    <section id="problem" className="relative z-10 bg-base px-6 py-28 md:px-12 lg:px-20">
+    <section id="problem" className="relative z-10 px-6 py-28 md:px-12 lg:px-20">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <Eyebrow>The problem</Eyebrow>
@@ -389,7 +271,7 @@ const STEPS: ReadonlyArray<{ n: string; title: string; body: string }> = [
 
 function HowItWorks() {
   return (
-    <section id="how" className="relative z-10 bg-base px-6 py-28 md:px-12 lg:px-20">
+    <section id="how" className="relative z-10 px-6 py-28 md:px-12 lg:px-20">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <Eyebrow>How it works</Eyebrow>
@@ -418,7 +300,7 @@ function HowItWorks() {
 
 function CtaBand() {
   return (
-    <section id="cta" className="relative z-10 bg-base px-6 pb-28 md:px-12 lg:px-20">
+    <section id="cta" className="relative z-10 px-6 pb-28 md:px-12 lg:px-20">
       <Reveal className="mx-auto flex max-w-6xl flex-col gap-10 rounded-card border border-line bg-surface px-8 py-14 md:flex-row md:items-end md:justify-between md:px-14">
         <div>
           <h2 className="font-display text-5xl leading-[1.02] text-ink md:text-6xl">
@@ -443,15 +325,15 @@ function CtaBand() {
 /* 6. Footer                                                           */
 /* ------------------------------------------------------------------ */
 
-function LandingFooter() {
+export function LandingFooter() {
   return (
-    <footer className="relative z-10 border-t border-line bg-base px-6 py-10 md:px-12 lg:px-20">
+    <footer className="relative z-10 border-t border-line bg-base/70 px-6 py-10 md:px-12 lg:px-20">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <span className="font-display text-xl text-ink">MuleScope</span>
         <nav className="flex flex-wrap gap-6 text-sm text-ink-muted">
-          <a href="#features" className="transition-colors hover:text-ink">Features</a>
-          <a href="#how" className="transition-colors hover:text-ink">How it works</a>
-          <Link to="/app/methodology" className="transition-colors hover:text-ink">Methodology</Link>
+          <Link to="/#features" className="transition-colors hover:text-ink">Features</Link>
+          <Link to="/#how" className="transition-colors hover:text-ink">How it works</Link>
+          <Link to="/methodology" className="transition-colors hover:text-ink">Methodology</Link>
         </nav>
       </div>
       <p className="mx-auto mt-8 max-w-6xl text-[12px] text-ink-muted">
@@ -465,7 +347,21 @@ function LandingFooter() {
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
+/** Scrolls to the section named in the URL hash (e.g. /#how) when the landing page is opened or the hash changes. */
+function useScrollToHash(): void {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const id = hash.slice(1);
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [hash]);
+}
+
 export function LandingPage() {
+  useScrollToHash();
   return (
     <div className="relative min-h-screen bg-base font-body text-ink antialiased">
       <NetworkBackground variant="hero" className="pointer-events-none fixed inset-0 z-0" />

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowLeft,
   BookOpen,
   ChevronLeft,
   ChevronRight,
@@ -12,7 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 import { NAV_ITEMS } from '../../lib/nav';
 import { useUiStore } from '../../store/uiStore';
@@ -127,6 +128,30 @@ function NavList({ collapsed, indicatorId, onNavigate }: NavListProps) {
   );
 }
 
+interface BackToSiteProps {
+  collapsed: boolean;
+  onNavigate?: () => void;
+}
+
+/** Link from the dashboard back to the public website (landing page). */
+function BackToSite({ collapsed, onNavigate }: BackToSiteProps) {
+  return (
+    <Link
+      to="/"
+      onClick={onNavigate}
+      title="Back to website"
+      aria-label="Back to website"
+      className={cn(
+        'flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-white/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+        collapsed ? 'justify-center' : 'justify-start',
+      )}
+    >
+      <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {!collapsed && <span>Back to website</span>}
+    </Link>
+  );
+}
+
 export function Sidebar() {
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
@@ -164,21 +189,25 @@ export function Sidebar() {
           collapsed ? 'w-20' : 'w-64',
         )}
       >
-        <div
+        <Link
+          to="/"
+          title="MuleScope home"
+          aria-label="MuleScope home"
           className={cn(
-            'flex h-16 shrink-0 items-center gap-3 border-b border-border px-4',
+            'flex h-16 shrink-0 items-center gap-3 border-b border-border px-4 transition-colors hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent',
             collapsed && 'justify-center px-0',
           )}
         >
           <LogoMark className="text-accent" />
           {!collapsed && <Wordmark />}
-        </div>
+        </Link>
 
         <nav id="primary-nav" aria-label="Primary" className="flex-1 overflow-y-auto p-3">
           <NavList collapsed={collapsed} indicatorId="nav-active" />
         </nav>
 
-        <div className="border-t border-border p-3">
+        <div className="flex flex-col gap-1 border-t border-border p-3">
+          <BackToSite collapsed={collapsed} />
           <button
             type="button"
             onClick={toggleSidebar}
@@ -246,6 +275,10 @@ export function Sidebar() {
             <nav aria-label="Primary" className="flex-1 overflow-y-auto p-3">
               <NavList collapsed={false} indicatorId="nav-active-mobile" onNavigate={closeMobile} />
             </nav>
+
+            <div className="border-t border-border p-3">
+              <BackToSite collapsed={false} onNavigate={closeMobile} />
+            </div>
           </motion.aside>
         )}
       </AnimatePresence>

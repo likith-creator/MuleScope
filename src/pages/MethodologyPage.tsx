@@ -1,16 +1,16 @@
-import { BookOpen } from 'lucide-react';
+import { MethodologyContent } from '../components/methodology/MethodologyContent';
 import { SectionHeader } from '../components/ui';
-import { EmptyState } from './EmptyState';
 
+/** Methodology inside the dashboard shell: same content as the public page, without the marketing chrome. */
 export default function MethodologyPage() {
   return (
-    <div className="flex flex-col gap-8">
-      <SectionHeader eyebrow="Methodology" title="Detection methodology" />
-      <EmptyState
-        icon={BookOpen}
-        headline="How detection works"
-        description="How the graph features and scoring work will be documented here."
+    <div className="flex flex-col gap-10">
+      <SectionHeader
+        eyebrow="Methodology"
+        title="How MuleScope detects mule rings"
+        description="Every score is a sum of named signals, with protections that take points away for ordinary businesses."
       />
+      <MethodologyContent embedded />
     </div>
   );
 }
