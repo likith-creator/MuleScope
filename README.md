@@ -1,48 +1,35 @@
-# MuleScope
+# MuleScope — Cross-Bank Mule Network Detection
 
-MuleScope detects mule-account networks across banks using graph analysis on synthetic data. It is a hackathon demo built for the fintech-for-social-good track: the goal is to show how money-mule rings that span several institutions can be surfaced from transfer graphs that no single bank can see on its own.
+MuleScope is a synthetic, interactive cross-bank graph analytics dashboard that separates legitimate high-volume hubs (such as payment aggregators) from coordinated money-mule rings before funds disperse.
 
-## Stack
+> **Simulation Notice:** All accounts, banks, transactions, and metrics in this application are synthetically generated. No real customer or banking data is used.
 
-- Vite
-- React 18
-- TypeScript
-- Tailwind CSS
-- react-router-dom
-- framer-motion
-- lucide-react
-- zustand
-- recharts
+---
 
-Fonts: Space Grotesk (headings), Inter (body), JetBrains Mono (numbers and IDs).
+## Features
 
-## Getting started
+- **Landing Page & 3D Network Core:** High-contrast dark-mode hero featuring a lightweight 60fps canvas + SVG `HeroOrbitSphere` with glowing, counter-rotating lime, cyan, and crimson orbital rings.
+- **Network Posture (Overview):** KPI summary strip, risk score distribution chart, flagged accounts by bank, a side-by-side **Legitimate Hub vs. Mule Collector** contrast panel (`ContrastPanel`), and a **Top 10 Riskiest Accounts** leaderboard (`TopAccountsTable`).
+- **Network Explorer:** Interactive graph explorer to inspect accounts, connections, and ring clusters across 6 synthetic banks.
+- **Investigations (Case Queue):** Account queue, case summary card, ring vortex chart, and fund-flow tracing.
+- **Evaluation Lab:** Detector performance metrics, confusion matrix, threshold slider, and error analysis.
+- **Methodology:** Documentation explaining how structure, timing, and flow signals score accounts while dampening legitimate hubs.
+- **Upgraded App Sidebar:** Collapsible navigation grouped into **Monitoring** and **Analysis & Lab**, animated active indicator, live **Core Status** telemetry card, and responsive mobile drawer.
 
-```bash
-npm install
-npm run dev
-npm run build
-npm run typecheck
-```
+---
 
-## Project structure
+## Tech Stack
 
-```
-src/
-  components/
-    ui/        Reusable design-system primitives (GlassCard, Button, StatTile, ...)
-    layout/    App shell: Sidebar, TopBar, PageTransition, AppLayout
-  pages/       Route-level pages
-  lib/         Pure helpers and static configuration (navigation, formatting, class names)
-  store/       Zustand stores for UI state
-  types/       Shared TypeScript types
-  styles/      Global styles, theme tokens and Tailwind layers
-```
+- **Framework:** React + TypeScript + Vite
+- **Routing:** React Router DOM
+- **Styling:** Tailwind CSS (`Inter` for UI/headings, `IBM Plex Mono` for metrics, IDs, and tabular digits)
+- **Motion:** Framer Motion
+- **Icons:** Lucide React
 
-## Status
+---
 
-This is the app shell and design system only. Routing, layout, theme and reusable UI components are in place. Data generation, graph analysis and detection logic are not built yet and will follow in later steps.
+## Getting Started
 
-## Synthetic data
-
-All data used by MuleScope is synthetic. No real customer data, account numbers or bank records are used anywhere in this project.
+1. **Install dependencies:**
+   ```bash
+   npm install
