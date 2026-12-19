@@ -46,6 +46,9 @@
 
 html {
   background-color: var(--color-base);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
@@ -55,20 +58,16 @@ body {
   background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
   background-size: 24px 24px;
   color: #f4f4f2;
-  font-family: Inter, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1 {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-weight: 400;
-}
-
+h1,
 h2,
 h3,
 h4 {
-  font-family: Inter, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   font-weight: 600;
 }
 
@@ -116,7 +115,7 @@ h4 {
     background: radial-gradient(ellipse at center, transparent 40%, rgba(7, 8, 10, 0.85) 100%);
   }
 
-  /* Serif display headline with top-to-bottom ink fade */
+  /* Display headline with top-to-bottom ink fade */
   .hero-fade {
     background-image: linear-gradient(to bottom, #f4f4f2 60%, rgba(244, 244, 242, 0.35));
     -webkit-background-clip: text;

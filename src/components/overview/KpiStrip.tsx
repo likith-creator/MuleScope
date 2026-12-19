@@ -42,14 +42,11 @@ export function KpiStrip({ data }: KpiStripProps) {
             d="M2,28 C12,26 16,12 26,18 C36,24 44,6 62,8 L62,36 L2,36 Z"
             fill="url(#kpi-teal-grad)"
           />
-          <motion.path
+          <path
             d="M2,28 C12,26 16,12 26,18 C36,24 44,6 62,8"
             stroke="#5eead4"
             strokeWidth="2"
             strokeLinecap="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 1.1, ease: "easeOut" }}
           />
         </svg>
       ),
@@ -62,15 +59,12 @@ export function KpiStrip({ data }: KpiStripProps) {
       glow: "from-cyan-400/15 via-transparent to-transparent",
       visual: (
         <svg viewBox="0 0 64 36" className="h-9 w-16 shrink-0" fill="none">
-          <motion.path
+          <path
             d="M2,18 L18,18 L24,8 L30,28 L36,4 L42,24 L47,18 L62,18"
             stroke="#67e8f9"
             strokeWidth="1.9"
             strokeLinecap="round"
             strokeLinejoin="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
             style={{ filter: "drop-shadow(0 0 5px rgba(34,211,238,0.75))" }}
           />
         </svg>
@@ -146,14 +140,11 @@ export function KpiStrip({ data }: KpiStripProps) {
       glow: "from-amber-400/15 via-transparent to-transparent",
       visual: (
         <svg viewBox="0 0 56 36" className="h-9 w-14 shrink-0" fill="none">
-          <motion.path
+          <path
             d="M4,28 C14,26 18,16 28,17 C36,18 42,10 50,8"
             stroke="#fbbf24"
             strokeWidth="2.2"
             strokeLinecap="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 1.1, ease: "easeOut" }}
             style={{ filter: "drop-shadow(0 0 6px rgba(251,191,36,0.7))" }}
           />
           <motion.path

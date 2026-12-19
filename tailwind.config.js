@@ -29,10 +29,11 @@ export default {
         },
       },
       fontFamily: {
-        display: ["'Instrument Serif'", 'Georgia', 'serif'],
-        heading: ["'Instrument Serif'", 'Georgia', 'serif'],
-        body: ['Inter', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        heading: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        body: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
         'glow-cyan': 'var(--shadow-glow-cyan)',
