@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "check:data": "tsx scripts/check-data.ts"
+    "check:data": "tsx scripts/check-data.ts",
+    "check:detect": "tsx scripts/check-detect.ts",
+    "diagnose": "tsx scripts/diagnose.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

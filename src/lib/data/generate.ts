@@ -60,6 +60,7 @@ const HARD_NEG_SHOPS = 7;
 const HARD_NEG_REMITTERS = 6;
 const HARD_NEG_FREELANCERS = 6;
 const HARD_NEG_LANDLORDS = 6;
+const HARD_NEG_ORGANISERS = 10;
 
 const SHOP_REASON =
   'Small shop with a festival-day spike in card and wallet receipts; otherwise steady low-volume sales.';
@@ -67,6 +68,8 @@ const REMITTER_REASON =
   'Family remittance receiver: several incoming transfers followed by a rent payment.';
 const FREELANCER_REASON =
   'Freelancer receives one large client payment and splits it across a few vendors.';
+const ORGANISER_REASON =
+  'Group-buy / event organiser: collects payments from a few people and passes almost all of it to a supplier.';
 const LANDLORD_REASON = 'Landlord collecting rent from several tenants on the 1st of the month.';
 
 /** Internal draft before ids are assigned. `ms` is epoch milliseconds. */
@@ -238,7 +241,13 @@ export function generateDataset(seed: number = DEFAULT_SEED, options: GenerateOp
     const members: Account[] = [];
     for (let k = 0; k < size; k++) {
       const kind: AccountKind = roles[k] === 'cash_out' && rng.chance(0.5) ? 'business' : 'individual';
-      const acc = addAccount(ringBanks[k % bankCount], kind, dormant ? rng.int(400, 1500) : rng.int(3, 60));
+      // Subtle rings reuse some aged accounts (compromised or bought), so account age alone does not give them away.
+      const aged = difficulty === 'subtle' && !dormant && rng.chance(0.6);
+      const acc = addAccount(
+        ringBanks[k % bankCount],
+        kind,
+        dormant ? rng.int(400, 1500) : aged ? rng.int(150, 900) : rng.int(3, 60),
+      );
       members.push(acc);
     }
 
@@ -289,16 +298,23 @@ export function generateDataset(seed: number = DEFAULT_SEED, options: GenerateOp
     hardNegatives.push({ accountId: shops[i].id, reason: SHOP_REASON });
   }
   for (let i = 0; i < HARD_NEG_REMITTERS; i++) {
-    remitters.push(addAccount(rng.int(0, BANKS.length - 1), 'individual', rng.int(120, 1500)));
+    remitters.push(addAccount(rng.int(0, BANKS.length - 1), 'individual', rng.int(40, 220)));
     hardNegatives.push({ accountId: remitters[i].id, reason: REMITTER_REASON });
   }
   for (let i = 0; i < HARD_NEG_FREELANCERS; i++) {
-    freelancers.push(addAccount(rng.int(0, BANKS.length - 1), 'individual', rng.int(120, 1500)));
+    freelancers.push(addAccount(rng.int(0, BANKS.length - 1), 'individual', rng.int(30, 200)));
     hardNegatives.push({ accountId: freelancers[i].id, reason: FREELANCER_REASON });
   }
   for (let i = 0; i < HARD_NEG_LANDLORDS; i++) {
     landlords.push(addAccount(rng.int(0, BANKS.length - 1), 'individual', rng.int(120, 1500)));
     hardNegatives.push({ accountId: landlords[i].id, reason: LANDLORD_REASON });
+  }
+
+  // Organisers are kept out of the background traffic so their odd pattern is not diluted.
+  const organisers: Account[] = [];
+  for (let i = 0; i < HARD_NEG_ORGANISERS; i++) {
+    organisers.push(addAccount(rng.int(0, BANKS.length - 1), 'individual', rng.int(30, 150)));
+    hardNegatives.push({ accountId: organisers[i].id, reason: ORGANISER_REASON });
   }
 
   // ---- 4. legitimate individuals (fills the account budget) ---------------
@@ -439,7 +455,7 @@ export function generateDataset(seed: number = DEFAULT_SEED, options: GenerateOp
       emit(pickOther(individuals, r), r, logNormal(6000, 0.4), ms, 'transfer');
       last = Math.max(last, ms);
     }
-    emit(r, rng.pick(landlords), rng.int(14000, 18000), last + rng.int(1, 3) * DAY_MS, 'transfer');
+    emit(r, rng.pick(landlords), rng.int(14000, 18000), last + rng.int(1, 6) * HOUR_MS, 'transfer');
   }
 
   for (const f of freelancers) {
@@ -448,7 +464,7 @@ export function generateDataset(seed: number = DEFAULT_SEED, options: GenerateOp
     emit(pickOther(individuals, f), f, payment, t, 'transfer');
     const vendors = sampleOthers(individuals, rng.int(3, 4), f);
     for (const vendor of vendors) {
-      emit(f, vendor, (payment * 0.92) / vendors.length, t + rng.int(2 * HOUR_MS, 30 * HOUR_MS), 'transfer');
+      emit(f, vendor, (payment * 0.96) / vendors.length, t + rng.int(20 * MINUTE_MS, 3 * HOUR_MS), 'transfer');
     }
   }
 
@@ -457,6 +473,23 @@ export function generateDataset(seed: number = DEFAULT_SEED, options: GenerateOp
       for (const tenant of sampleOthers(individuals, rng.int(5, 8), l)) {
         emit(tenant, l, rng.int(12000, 18000), dayStart(d) + rng.int(9 * HOUR_MS, 12 * HOUR_MS), 'transfer');
       }
+    }
+  }
+
+  for (const o of organisers) {
+    const t0 = windowStartMs + rng.int(0, Math.max(1, windowDays - 6)) * DAY_MS + rng.int(0, DAY_MS - 1);
+    let collected = 0;
+    for (const payer of sampleDistinct(individuals, rng.int(3, 5))) {
+      const amount = rng.int(4000, 9000);
+      collected += amount;
+      emit(payer, o, amount, t0 + rng.int(0, 2 * DAY_MS), 'transfer');
+    }
+    // Half pay the supplier within hours (looks like a pass-through); half wait a day or two.
+    const quick = rng.chance(0.5);
+    const lag = quick ? rng.int(30 * MINUTE_MS, 4 * HOUR_MS) : rng.int(DAY_MS, 3 * DAY_MS);
+    const suppliers = sampleOthers(individuals, rng.int(1, 2), o);
+    for (const sup of suppliers) {
+      emit(o, sup, (collected * 0.97) / suppliers.length, t0 + 2 * DAY_MS + lag, 'transfer');
     }
   }
 
@@ -469,6 +502,8 @@ export function generateDataset(seed: number = DEFAULT_SEED, options: GenerateOp
     const scale = subtle ? 0.35 : 1;
     const exit = rng.pick(externals);
     const victim = (): Account => rng.pick(individuals);
+
+    const draftsBefore = drafts.length;
 
     switch (pattern) {
       case 'fan_in_fan_out': {
@@ -607,6 +642,16 @@ export function generateDataset(seed: number = DEFAULT_SEED, options: GenerateOp
         emit(collector, cashOut, inbound * 0.97, base + 24 * HOUR_MS, 'transfer');
         emit(cashOut, exit, inbound * 0.97 * 0.95, base + 40 * HOUR_MS, 'transfer');
         break;
+      }
+    }
+
+    // Subtle rings move more slowly: stretch their timeline (up to 5x) so dwell times are hours, not minutes.
+    if (subtle) {
+      let maxOffset = 1;
+      for (let i = draftsBefore; i < drafts.length; i++) maxOffset = Math.max(maxOffset, drafts[i].ms - base);
+      const factor = Math.min(5, Math.max(1, (refEndMs - 1 - base) / maxOffset));
+      for (let i = draftsBefore; i < drafts.length; i++) {
+        drafts[i].ms = Math.floor(base + (drafts[i].ms - base) * factor);
       }
     }
 
