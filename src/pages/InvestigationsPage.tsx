@@ -9,7 +9,7 @@ import { CaseSummaryCard } from '../components/investigations/CaseSummaryCard';
 import { FundFlowTrace, type FlowEntry } from '../components/investigations/FundFlowTrace';
 import { useDatasetStore } from '../store/datasetStore';
 import { useDetectionStore } from '../store/detectionStore';
-
+import { RingVortexChart } from '../components/investigations/RingVortexChart';
 const MAX_FLOW_ENTRIES = 16;
 
 export default function InvestigationsPage(): ReactElement {
@@ -172,7 +172,7 @@ export default function InvestigationsPage(): ReactElement {
           <AccountQueue items={queueItems} selectedId={activeItem.id} onSelect={setSelectedId} />
         </div>
 
-        <div className="flex flex-col gap-5 lg:col-span-8 xl:col-span-9">
+<div className="flex flex-col gap-5 lg:col-span-8 xl:col-span-9">
           <CaseSummaryCard
             accountId={activeItem.id}
             bankName={activeItem.bankName}
@@ -185,7 +185,14 @@ export default function InvestigationsPage(): ReactElement {
             totalOutflow={totalOutflow}
           />
 
-          <FundFlowTrace entries={flowEntries} />
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <RingVortexChart
+              centerAccountId={activeItem.id}
+              bankName={activeItem.bankName}
+              entries={flowEntries}
+            />
+            <FundFlowTrace entries={flowEntries} />
+          </div>
         </div>
       </div>
     </motion.div>
