@@ -19,9 +19,11 @@ const ZERO_RUN_DAYS = 3;
 const CYCLE_WINDOW_HOURS = 96;
 const CYCLE_WINDOW_MS = CYCLE_WINDOW_HOURS * HOUR_MS;
 const CYCLE_MIN_LENGTH = 3;
-const CYCLE_MAX_LENGTH = 6;
+const CYCLE_MAX_LENGTH = 8;
 const CYCLE_RATIO_MIN = 0.7;
 const CYCLE_RATIO_MAX = 1.05;
+/** Lowest closing-hop amount, relative to the first hop, across a whole cycle (per-hop fees compound). */
+const CYCLE_TOTAL_RATIO_MIN = 0.6;
 const CYCLE_COUNT_CAP = 3;
 const CHAIN_BUDGET_PER_ACCOUNT = 5000;
 const CHAIN_MAX_DEPTH = 8;
@@ -332,11 +334,11 @@ function firstIndexAtOrAfter(list: CycleTx[], time: number): number {
 }
 
 /**
- * Finds simple directed cycles of length 3..maxLength (clamped to 3..6) on raw transactions.
+ * Finds simple directed cycles of length 3..maxLength (clamped to 3..8) on raw transactions.
  * The search walks transaction by transaction: each hop must start where the previous one ended,
  * its amount must be within [0.70, 1.05] of the previous amount, and all chosen transactions must
- * fit inside one 96-hour window (hop order is not required). The closing hop must also chain back
- * to the first amount. Every start transaction gets its own step budget, so busy hubs cannot starve
+ * fit inside one 96-hour window (hop order is not required). The closing hop must also stay within
+ * [0.60, 1.05] of the first amount, so per-hop fees can compound. Every start transaction gets its own step budget, so busy hubs cannot starve
  * the rest of the graph. Each cycle is returned once, as account ids in hop order starting at the
  * smallest id. Self-transfers and non-positive amounts are ignored.
  */
@@ -382,7 +384,7 @@ export function findCycles(transactions: readonly Transaction[], maxLength: numb
         const newHi = Math.max(hi, hop.time);
         if (newHi - newLo > CYCLE_WINDOW_MS) continue;
         if (hop.to === start) {
-          if (path.length >= CYCLE_MIN_LENGTH && amountChains(hop.amount, first.amount)) {
+          if (path.length >= CYCLE_MIN_LENGTH && hop.amount >= CYCLE_TOTAL_RATIO_MIN * first.amount && hop.amount <= CYCLE_RATIO_MAX * first.amount) {
             const key = path.join('\u0000');
             if (!seen.has(key)) {
               seen.add(key);

@@ -14,6 +14,9 @@ export interface StatTileProps {
   delta?: { value: string; direction: StatDelta };
   sparkline?: ReactNode;
   icon?: ReactNode;
+  /** Static muted line shown inside the tile, below the number. */
+  caption?: string;
+  className?: string;
 }
 
 const COUNT_UP_MS = 1200;
@@ -47,6 +50,8 @@ export function StatTile({
   delta,
   sparkline,
   icon,
+  caption,
+  className,
 }: StatTileProps) {
   const [reduced] = useState(prefersReducedMotion);
   const [animated, setAnimated] = useState(0);
@@ -79,10 +84,10 @@ export function StatTile({
   const DeltaIcon = delta ? DELTA_ICONS[delta.direction] : null;
 
   return (
-    <GlassCard hover className="relative overflow-hidden bg-surface">
+    <GlassCard hover className={cn('relative flex h-full min-h-[150px] flex-col overflow-hidden bg-surface', className)}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">{label}</p>
+          <p className="truncate whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">{label}</p>
           <p className="mt-2 font-mono text-3xl font-medium tabular-nums text-ink">
             {prefix}
             {formatted}
@@ -95,17 +100,22 @@ export function StatTile({
           </div>
         )}
       </div>
-      {delta && DeltaIcon && (
-        <div
-          className={cn(
-            'mt-3 inline-flex items-center gap-1 text-xs font-medium',
-            DELTA_STYLES[delta.direction],
+      {(delta && DeltaIcon) || caption ? (
+        <div className="mt-auto pt-3">
+          {delta && DeltaIcon && (
+            <div
+              className={cn(
+                'flex items-center gap-1 text-xs font-medium leading-4',
+                DELTA_STYLES[delta.direction],
+              )}
+            >
+              <DeltaIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{delta.value}</span>
+            </div>
           )}
-        >
-          <DeltaIcon className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{delta.value}</span>
+          {caption ? <p className="text-xs leading-4 text-ink-muted">{caption}</p> : null}
         </div>
-      )}
+      ) : null}
       {sparkline && <div className="mt-4 h-12">{sparkline}</div>}
     </GlassCard>
   );

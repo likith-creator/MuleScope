@@ -275,7 +275,7 @@ function coreEvidence(code: ReasonCode, f: AccountFeatures, config: DetectionCon
     case 'FAN_IN_THEN_OUT':
       return `${f.inDegree} inbound and ${f.outDegree} outbound counterparties; ${pct(f.passThroughRatio)} of inflow passed on`;
     case 'CIRCULAR_FLOW':
-      return `Sits in ${f.cycleCount} circular flow(s) of up to ${config.cycleMaxLength} hops with matching amounts inside ${config.cycleMaxWindowHours} hours`;
+      return `Sits in ${f.cycleCount} circular ${f.cycleCount === 1 ? 'flow' : 'flows'} of up to ${config.cycleMaxLength} hops with matching amounts inside ${config.cycleMaxWindowHours} hours`;
     case 'STRUCTURING':
       return `${f.bandCount} transfers (${pct(f.structuringShare)} of that direction) sit just under the ${money(config.structuringThreshold)} threshold`;
     case 'CROSS_BANK_HOPPING':

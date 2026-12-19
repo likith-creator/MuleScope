@@ -1,92 +1,119 @@
-import { useMemo } from 'react';
-import { Button, RiskBadge, SectionHeader, Skeleton, StatTile } from '../components/ui';
-import { computeDatasetStats } from '../lib/data';
+import { useMemo, type ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Skeleton } from '../components/ui';
+import { OverviewHeader } from '../components/overview/OverviewHeader';
+import { KpiStrip } from '../components/overview/KpiStrip';
+import { ScoreDistribution } from '../components/overview/ScoreDistribution';
+import { FlaggedByBank } from '../components/overview/FlaggedByBank';
+import { DetectedRings } from '../components/overview/DetectedRings';
+import { ContrastPanel } from '../components/overview/ContrastPanel';
+import { TopAccountsTable } from '../components/overview/TopAccountsTable';
+import { memoizedOverview } from '../lib/overview';
 import { useDatasetStore } from '../store/datasetStore';
 import { useDetectionStore } from '../store/detectionStore';
 
-export default function OverviewPage() {
-  const { dataset, loading, regenerate } = useDatasetStore();
-  const stats = useMemo(() => (dataset ? computeDatasetStats(dataset) : null), [dataset]);
-  const output = useDetectionStore((state) => state.output);
+const STAGGER_STEP = 0.06;
 
-  // Account id -> bank name, resolved through dataset.banks by bankId.
-  const bankNameByAccount = useMemo(() => {
-    const bankNames = new Map<string, string>((dataset?.banks ?? []).map((bank) => [bank.id, bank.name] as const));
-    return new Map<string, string>(
-      (dataset?.accounts ?? []).map((account) => [account.id, bankNames.get(account.bankId) ?? account.bankId] as const),
-    );
-  }, [dataset]);
+interface RevealProps {
+  index: number;
+  children: ReactNode;
+}
 
-  const topRisk = useMemo(() => {
-    if (output === null) return [];
-    return Object.values(output.results)
-      .sort((a, b) => b.score - a.score || a.accountId.localeCompare(b.accountId))
-      .slice(0, 10);
-  }, [output]);
-
+/** Staggered fade-up wrapper. Renders a plain div when the user prefers reduced motion. */
+function Reveal({ index, children }: RevealProps) {
+  const reduceMotion = useReducedMotion();
+  if (reduceMotion) {
+    return <div>{children}</div>;
+  }
   return (
-    <div className="flex flex-col gap-8">
-      <SectionHeader eyebrow="Overview" title="Network posture" />
-      {loading || stats === null ? (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} width="100%" height={96} />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <StatTile label="Accounts" value={stats.accounts} />
-          <StatTile label="Transactions" value={stats.transactions} />
-          <StatTile
-            label="Cross-bank share"
-            value={stats.crossBankShare * 100}
-            decimals={1}
-            suffix="%"
-          />
-          <StatTile label="Banks" value={stats.banks} />
-        </div>
-      )}
-      {output === null ? (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {Array.from({ length: 2 }, (_, i) => (
-            <Skeleton key={i} width="100%" height={96} />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <StatTile label="Accounts flagged" value={output.stats.flaggedHigh + output.stats.flaggedMedium} />
-          <StatTile label="Rings detected" value={output.stats.clustersFound} />
-        </div>
-      )}
-      <section className="flex flex-col gap-2">
-        <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">
-          Top 10 riskiest accounts
-        </p>
-        {output === null ? (
-          <Skeleton width="100%" height={240} />
-        ) : (
-          <ol className="flex flex-col divide-y divide-line">
-            {topRisk.map((result) => (
-              <li
-                key={result.accountId}
-                className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-left text-sm"
-              >
-                <span className="font-mono text-ink">{result.accountId}</span>
-                <span className="text-ink-muted">{bankNameByAccount.get(result.accountId) ?? ''}</span>
-                <RiskBadge level={result.level} />
-                <span className="font-mono tabular-nums text-ink">{result.score}</span>
-                <span className="text-ink-muted">{result.reasons[0]?.label ?? 'No reason flagged'}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-      <div>
-        <Button variant="ghost" size="sm" onClick={() => regenerate()}>
-          Regenerate dataset
-        </Button>
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * STAGGER_STEP, duration: 0.4, ease: 'easeOut' }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function OverviewSkeleton() {
+  return (
+    <div className="flex flex-col gap-12">
+      <Skeleton width="100%" height={112} />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} width="100%" height={96} />
+        ))}
+      </div>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <Skeleton width="100%" height={320} />
+        <Skeleton width="100%" height={320} />
       </div>
     </div>
   );
 }
 
+export default function OverviewPage() {
+  const dataset = useDatasetStore((s) => s.dataset);
+  const regenerate = useDatasetStore((s) => s.regenerate);
+  const output = useDetectionStore((s) => s.output);
+
+  // Bank id -> bank name, used by the ring cards.
+  const bankNameById = useMemo(
+    (): Record<string, string> =>
+      Object.fromEntries((dataset?.banks ?? []).map((b) => [b.id, b.name] as const)),
+    [dataset?.banks],
+  );
+
+  // Bank id -> bank colour, so ring dots match the bank list.
+  const bankColorById = useMemo(
+    (): Record<string, string> =>
+      Object.fromEntries((dataset?.banks ?? []).map((b) => [b.id, b.color] as const)),
+    [dataset?.banks],
+  );
+
+  if (dataset === null || output === null) {
+    return (
+      <div className="mx-auto w-full max-w-6xl">
+        <OverviewSkeleton />
+      </div>
+    );
+  }
+
+  const data = memoizedOverview(dataset, output);
+
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-12">
+      <Reveal index={0}>
+        <OverviewHeader data={data} onRegenerate={regenerate} />
+      </Reveal>
+
+      <Reveal index={1}>
+        <KpiStrip data={data} />
+      </Reveal>
+
+      <Reveal index={2}>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr]">
+          <ScoreDistribution data={data} />
+          <FlaggedByBank data={data} />
+        </div>
+      </Reveal>
+
+      <Reveal index={3}>
+        <DetectedRings
+          clusters={data.topClusters}
+          bankNameById={bankNameById}
+          bankColorById={bankColorById}
+        />
+      </Reveal>
+
+      <Reveal index={4}>
+        <ContrastPanel legit={data.contrastLegit} mule={data.contrastMule} />
+      </Reveal>
+
+      <Reveal index={5}>
+        <TopAccountsTable rows={data.topAccounts} tiebreakCaption={data.tiebreakCaption} />
+      </Reveal>
+    </div>
+  );
+}

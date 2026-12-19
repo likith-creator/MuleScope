@@ -20,15 +20,19 @@ const PATTERN_BY_CODE: Partial<Record<ReasonCode, string>> = {
   DORMANT_BURST: 'Dormant account takeover burst',
 };
 
+/** Structural reasons, most specific first. A reason must appear on this share of members to name a ring. */
+const STRUCTURAL_PRIORITY: readonly ReasonCode[] = ['CIRCULAR_FLOW', 'FAN_IN_THEN_OUT', 'STRUCTURING', 'CROSS_BANK_HOPPING'];
+const STRUCTURAL_MEMBER_SHARE = 0.4;
+
 function isFlagged(result: RiskResult): boolean {
   return result.level === 'medium' || result.level === 'high';
 }
 
 function money(n: number): string {
   const v = Number.isFinite(n) ? Math.max(0, n) : 0;
-  if (v >= 1e7) return `${(v / 1e7).toFixed(2)}Cr`;
-  if (v >= 1e5) return `${(v / 1e5).toFixed(1)}L`;
-  return Math.round(v).toLocaleString('en-IN');
+  if (v >= 1e7) return `₹${(v / 1e7).toFixed(2)}Cr`;
+  if (v >= 1e5) return `₹${(v / 1e5).toFixed(1)}L`;
+  return `₹${Math.round(v).toLocaleString('en-IN')}`;
 }
 
 function median(values: number[]): number | null {
@@ -75,6 +79,7 @@ function describeComponent(
   let scoreMax = 0;
   const dwellValues: number[] = [];
   const reasonWeight = new Map<ReasonCode, number>();
+  const reasonMembers = new Map<ReasonCode, number>();
   for (const id of ids) {
     const r = results[id];
     if (!r) continue;
@@ -86,6 +91,7 @@ function describeComponent(
     // Each reason counts once per member, weighted by that member's score.
     for (const reason of r.reasons) {
       reasonWeight.set(reason.code, (reasonWeight.get(reason.code) ?? 0) + r.score);
+      reasonMembers.set(reason.code, (reasonMembers.get(reason.code) ?? 0) + 1);
     }
   }
   const avgScore = ids.length > 0 ? Math.round(scoreSum / ids.length) : 0;
@@ -97,12 +103,21 @@ function describeComponent(
     .map(([code]) => code);
   const topReasons = ranked.slice(0, 3);
 
+  // Name the ring by its structure first. Per-account signals such as a dormant burst are common
+  // among members of any ring, so they only name a ring when no structural reason is widespread.
   let inferredPattern = UNCLASSIFIED_PATTERN;
-  for (const code of ranked) {
-    const mapped = PATTERN_BY_CODE[code];
-    if (mapped !== undefined) {
-      inferredPattern = mapped;
-      break;
+  const minShare = Math.max(2, Math.ceil(ids.length * STRUCTURAL_MEMBER_SHARE));
+  const structural = STRUCTURAL_PRIORITY.find((code) => (reasonMembers.get(code) ?? 0) >= minShare);
+  const structuralPattern = structural === undefined ? undefined : PATTERN_BY_CODE[structural];
+  if (structuralPattern !== undefined) {
+    inferredPattern = structuralPattern;
+  } else {
+    for (const code of ranked) {
+      const mapped = PATTERN_BY_CODE[code];
+      if (mapped !== undefined) {
+        inferredPattern = mapped;
+        break;
+      }
     }
   }
 

@@ -71,7 +71,7 @@ export const defaultConfig: DetectionConfig = {
   thresholds: { medium: 30, high: 65 },
   structuringThreshold: 10000,
   structuringBand: [0.9, 0.999],
-  cycleMaxLength: 5,
+  cycleMaxLength: 8,
   cycleMaxWindowHours: 96,
   dwellFastMinutes: 120,
   newAccountDays: 45,
