@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   BookOpen,
@@ -31,35 +31,50 @@ function resolveIcon(name: string): LucideIcon {
   return ICON_MAP[name] ?? Circle;
 }
 
+/* Split NAV_ITEMS into Monitoring vs Analysis & Lab */
+const MONITORING_LABELS = new Set(['Overview', 'Network Explorer', 'Investigations']);
+
 function LogoMark({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      focusable="false"
-      className={cn('h-8 w-8 shrink-0', className)}
-      fill="none"
+    <div
+      className={cn(
+        'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/40 bg-accent/10 shadow-[0_0_20px_rgba(182,242,59,0.22)]',
+        className,
+      )}
     >
-      <rect x="1" y="1" width="30" height="30" rx="9" stroke="currentColor" strokeWidth="1.5" />
-      <path
-        d="M10 11 L16 22 L22 11"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-        strokeOpacity="0.7"
-      />
-      <circle cx="10" cy="11" r="2.5" fill="currentColor" />
-      <circle cx="22" cy="11" r="2.5" fill="currentColor" />
-      <circle cx="16" cy="22" r="3" fill="currentColor" opacity="0.6" />
-    </svg>
+      <svg
+        viewBox="0 0 32 32"
+        aria-hidden="true"
+        focusable="false"
+        className="h-6 w-6 text-accent"
+        fill="none"
+      >
+        <path
+          d="M9 10 L16 22 L23 10"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeOpacity="0.8"
+        />
+        <circle cx="9" cy="10" r="2.8" fill="currentColor" />
+        <circle cx="23" cy="10" r="2.8" fill="currentColor" />
+        <circle cx="16" cy="22" r="3.2" fill="currentColor" />
+      </svg>
+    </div>
   );
 }
 
 function Wordmark() {
   return (
-    <span className="truncate font-heading text-lg font-semibold tracking-tight text-ink">
-      MuleScope
-    </span>
+    <div className="flex min-w-0 flex-col">
+      <span className="truncate font-heading text-base font-semibold leading-tight tracking-tight text-ink">
+        MuleScope
+      </span>
+      <span className="truncate font-mono text-[9px] uppercase tracking-[0.14em] text-ink-muted">
+        Graph Intelligence · V2.4
+      </span>
+    </div>
   );
 }
 
@@ -70,7 +85,7 @@ interface NavEntryProps {
   onNavigate?: () => void;
 }
 
-function NavEntry({ item, collapsed, onNavigate }: NavEntryProps) {
+function NavEntry({ item, collapsed, indicatorId, onNavigate }: NavEntryProps) {
   const Icon = resolveIcon(item.icon);
 
   return (
@@ -82,23 +97,43 @@ function NavEntry({ item, collapsed, onNavigate }: NavEntryProps) {
       onClick={onNavigate}
       className={({ isActive }) =>
         cn(
-          'relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-200',
+          'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-200',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base',
-          collapsed && 'justify-center',
-          isActive ? 'bg-white/5 text-ink' : 'text-ink-muted hover:bg-white/5 hover:text-ink',
+          collapsed && 'justify-center px-0',
+          isActive ? 'text-ink' : 'text-ink-muted hover:bg-white/[0.04] hover:text-ink',
         )
       }
     >
       {({ isActive }) => (
         <>
           {isActive && (
-            <span
+            <motion.span
+              layoutId={indicatorId}
+              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               aria-hidden="true"
-              className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent"
-            />
+              className="absolute inset-0 rounded-xl border border-accent/25 bg-accent/[0.07] shadow-[0_0_24px_-6px_rgba(182,242,59,0.28)]"
+            >
+              <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent shadow-[0_0_8px_rgba(182,242,59,0.9)]" />
+            </motion.span>
           )}
-          <Icon size={16} className={cn('shrink-0', isActive && 'text-accent')} aria-hidden="true" />
-          {!collapsed && <span className="truncate">{item.label}</span>}
+          <Icon
+            size={16}
+            className={cn(
+              'relative z-10 shrink-0 transition-colors',
+              isActive ? 'text-accent' : 'group-hover:text-ink',
+            )}
+            aria-hidden="true"
+          />
+          {!collapsed && (
+            <span className="relative z-10 flex min-w-0 flex-1 items-center justify-between gap-2">
+              <span className="truncate">{item.label}</span>
+              {isActive && (
+                <span className="shrink-0 rounded-md border border-accent/30 bg-accent/15 px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-wider text-accent">
+                  Active
+                </span>
+              )}
+            </span>
+          )}
         </>
       )}
     </NavLink>
@@ -112,19 +147,133 @@ interface NavListProps {
 }
 
 function NavList({ collapsed, indicatorId, onNavigate }: NavListProps) {
+  const monitoring = NAV_ITEMS.filter((item) => MONITORING_LABELS.has(item.label));
+  const analysis = NAV_ITEMS.filter((item) => !MONITORING_LABELS.has(item.label));
+
   return (
-    <ul className="flex flex-col gap-1">
-      {NAV_ITEMS.map((item) => (
-        <li key={item.to}>
-          <NavEntry
-            item={item}
-            collapsed={collapsed}
-            indicatorId={indicatorId}
-            onNavigate={onNavigate}
+    <div className="flex flex-col gap-5">
+      <div>
+        {!collapsed && (
+          <div className="mb-2 flex items-center gap-2 px-3">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted/75">
+              Monitoring
+            </span>
+            <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+            </span>
+          </div>
+        )}
+        <ul className="flex flex-col gap-1">
+          {monitoring.map((item) => (
+            <li key={item.to}>
+              <NavEntry
+                item={item}
+                collapsed={collapsed}
+                indicatorId={indicatorId}
+                onNavigate={onNavigate}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {analysis.length > 0 && (
+        <div>
+          {!collapsed && (
+            <p className="mb-2 px-3 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted/75">
+              Analysis & Lab
+            </p>
+          )}
+          <ul className="flex flex-col gap-1">
+            {analysis.map((item) => (
+              <li key={item.to}>
+                <NavEntry
+                  item={item}
+                  collapsed={collapsed}
+                  indicatorId={indicatorId}
+                  onNavigate={onNavigate}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Compact live engine status widget anchored above the sidebar footer. */
+function CoreStatusCard() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3.5">
+      <div
+        className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-accent/10 blur-2xl"
+        aria-hidden="true"
+      />
+      <div className="relative flex items-start gap-2.5">
+        {/* Mini glowing node icon */}
+        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-400/10">
+          <svg viewBox="0 0 24 24" className="h-4 w-4 text-accent" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" stroke="#22d3ee" strokeWidth="1.2" strokeOpacity="0.6" />
+            <ellipse
+              cx="12"
+              cy="12"
+              rx="8"
+              ry="3.2"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              transform="rotate(-30 12 12)"
+            />
+            <circle cx="12" cy="12" r="2" fill="currentColor" />
+          </svg>
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink-muted">
+            Core Status
+          </p>
+          <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] font-semibold text-ink">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_6px_rgba(182,242,59,0.9)]" />
+            ENGINE READY
+          </p>
+          <p className="mt-1 font-mono text-[10px] leading-relaxed text-ink-muted">
+            Synthetic run · 6 banks
+            <br />
+            data fidelity: 100%
+          </p>
+        </div>
+      </div>
+
+      {/* Subtle telemetry wave */}
+      <div className="mt-3 overflow-hidden border-t border-white/[0.06] pt-2.5" aria-hidden="true">
+        <svg viewBox="0 0 200 24" className="h-5 w-full" fill="none">
+          <defs>
+            <linearGradient id="sidebarWave" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.3" />
+              <stop offset="50%" stopColor="#22d3ee" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#b6f23b" stopOpacity="0.95" />
+            </linearGradient>
+          </defs>
+<motion.path
+            d="M0 12 Q 12 4, 25 12 T 50 12 T 75 12 T 100 12 T 125 12 T 150 12 T 175 12 T 200 12"
+            stroke="url(#sidebarWave)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeDasharray="220"
+            initial={reduceMotion ? undefined : { strokeDashoffset: 80, opacity: 0.7 }}
+            animate={
+              reduceMotion
+                ? undefined
+                : { strokeDashoffset: [80, 0, 80], opacity: [0.7, 1, 0.7] }
+            }
+            transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
           />
-        </li>
-      ))}
-    </ul>
+        </svg>
+      </div>
+    </div>
   );
 }
 
@@ -142,8 +291,8 @@ function BackToSite({ collapsed, onNavigate }: BackToSiteProps) {
       title="Back to website"
       aria-label="Back to website"
       className={cn(
-        'flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-white/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-        collapsed ? 'justify-center' : 'justify-start',
+        'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-white/[0.04] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+        collapsed ? 'justify-center px-0' : 'justify-start',
       )}
     >
       <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -185,7 +334,7 @@ export function Sidebar() {
       {/* Desktop sidebar: hidden below md, collapsible between w-64 and w-20 */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border bg-surface/80 backdrop-blur-xl transition-[width] duration-300 ease-out md:flex',
+          'fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border bg-surface/85 backdrop-blur-xl transition-[width] duration-300 ease-out md:flex',
           collapsed ? 'w-20' : 'w-64',
         )}
       >
@@ -198,13 +347,19 @@ export function Sidebar() {
             collapsed && 'justify-center px-0',
           )}
         >
-          <LogoMark className="text-accent" />
+          <LogoMark />
           {!collapsed && <Wordmark />}
         </Link>
 
-        <nav id="primary-nav" aria-label="Primary" className="flex-1 overflow-y-auto p-3">
+        <nav id="primary-nav" aria-label="Primary" className="flex-1 overflow-y-auto px-3 py-4">
           <NavList collapsed={collapsed} indicatorId="nav-active" />
         </nav>
+
+        {!collapsed && (
+          <div className="px-3 pb-3">
+            <CoreStatusCard />
+          </div>
+        )}
 
         <div className="flex flex-col gap-1 border-t border-border p-3">
           <BackToSite collapsed={collapsed} />
@@ -214,12 +369,15 @@ export function Sidebar() {
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!collapsed}
             aria-controls="primary-nav"
-            className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-white/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className={cn(
+              'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-white/[0.04] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+              collapsed ? 'justify-center px-0' : 'justify-start',
+            )}
           >
             {collapsed ? (
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             ) : (
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             )}
             {!collapsed && <span>Collapse</span>}
           </button>
@@ -258,7 +416,7 @@ export function Sidebar() {
           >
             <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
               <div className="flex items-center gap-3">
-                <LogoMark className="text-accent" />
+                <LogoMark />
                 <Wordmark />
               </div>
               <button
@@ -272,9 +430,13 @@ export function Sidebar() {
               </button>
             </div>
 
-            <nav aria-label="Primary" className="flex-1 overflow-y-auto p-3">
+            <nav aria-label="Primary" className="flex-1 overflow-y-auto px-3 py-4">
               <NavList collapsed={false} indicatorId="nav-active-mobile" onNavigate={closeMobile} />
             </nav>
+
+            <div className="px-3 pb-3">
+              <CoreStatusCard />
+            </div>
 
             <div className="border-t border-border p-3">
               <BackToSite collapsed={false} onNavigate={closeMobile} />

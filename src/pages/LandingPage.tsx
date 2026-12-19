@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { NetworkBackground } from '../components/background';
 import { LandingPreview } from '../components/landing/LandingPreview';
+import { HeroOrbitSphere } from '../components/landing/HeroOrbitSphere';
 
 /* ------------------------------------------------------------------ */
 /* Shared helpers                                                      */
@@ -106,52 +107,60 @@ export function LandingNav({ current }: LandingNavProps = {}) {
 
 function Hero() {
   return (
-    <section className="relative z-10 flex min-h-[90vh] flex-col justify-center px-6 pb-24 pt-32 md:px-12 lg:px-20">
-      <div className="mx-auto w-full max-w-6xl">
-        <Reveal delay={0}>
-          <Eyebrow>Cross-bank mule network detection</Eyebrow>
-        </Reveal>
+    <section className="relative z-10 flex min-h-[90vh] flex-col justify-center px-6 pb-24 pt-28 md:px-12 lg:px-20">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+        {/* Left column: existing headline, copy, buttons, and pill */}
+        <div>
+          <Reveal delay={0}>
+            <Eyebrow>Cross-bank mule network detection</Eyebrow>
+          </Reveal>
 
-        <Reveal delay={0.08}>
-          <h1
-            className="mt-6 font-display text-ink"
-            style={{ fontSize: 'clamp(56px, 8vw, 112px)', lineHeight: 0.95, letterSpacing: '-0.02em' }}
-          >
-            Follow the money.
-            <br />
-            <span className="hero-fade">Expose the ring.</span>
-          </h1>
-        </Reveal>
-
-        <Reveal delay={0.16}>
-          <p className="mt-8 max-w-xl text-lg text-ink-muted">
-            Cross-bank graph analytics that separate legitimate hubs from money mules before the ring moves on.
-          </p>
-        </Reveal>
-
-        <Reveal delay={0.24}>
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Link
-              to="/app"
-              className="inline-flex items-center rounded-lg border border-accent bg-accent px-5 py-3 text-sm font-medium text-accent-fg transition-colors hover:border-white/20"
+          <Reveal delay={0.08}>
+            <h1
+              className="mt-6 font-display text-ink"
+              style={{ fontSize: 'clamp(52px, 6.8vw, 96px)', lineHeight: 0.96, letterSpacing: '-0.02em' }}
             >
-              Launch demo
-            </Link>
-            <a
-              href="#how"
-              className="inline-flex items-center rounded-lg border border-line px-5 py-3 text-sm font-medium text-ink"
-            >
-              See how it works
-            </a>
-          </div>
-        </Reveal>
+              Follow the money.
+              <br />
+              <span className="hero-fade">Expose the ring.</span>
+            </h1>
+          </Reveal>
 
-        <Reveal delay={0.32}>
-          <div className="mt-10">
-            <span className="inline-flex animate-breathe items-center rounded-pill border border-amber px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-amber">
-              Simulation · synthetic data only
-            </span>
-          </div>
+          <Reveal delay={0.16}>
+            <p className="mt-8 max-w-xl text-lg text-ink-muted">
+              Cross-bank graph analytics that separate legitimate hubs from money mules before the ring moves on.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.24}>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <Link
+                to="/app"
+                className="inline-flex items-center rounded-lg border border-accent bg-accent px-5 py-3 text-sm font-medium text-accent-fg transition-colors hover:border-white/20"
+              >
+                Launch demo
+              </Link>
+              <a
+                href="#how"
+                className="inline-flex items-center rounded-lg border border-line px-5 py-3 text-sm font-medium text-ink"
+              >
+                See how it works
+              </a>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.32}>
+            <div className="mt-10">
+              <span className="inline-flex animate-breathe items-center rounded-pill border border-amber px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-amber">
+                Simulation · synthetic data only
+              </span>
+            </div>
+          </Reveal>
+        </div>
+
+        {/* Right column: live glowing 3D orbit sphere */}
+        <Reveal delay={0.16} className="flex items-center justify-center lg:justify-end">
+          <HeroOrbitSphere />
         </Reveal>
       </div>
     </section>
