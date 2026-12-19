@@ -135,7 +135,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number, view: Vie
 }
 
 export function NetworkCanvas(props: NetworkCanvasProps): JSX.Element {
-  const { graph, selectedId, highlightClusterId, onSelect, onHover, resetKey } = props;
+  const { graph, onSelect, onHover, resetKey } = props;
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
